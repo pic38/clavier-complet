@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clavier complet
+Name[en]=Full on-screen keyboard
+Comment=Clavier visuel AZERTY complet (F1-F12, Ctrl, Alt, AltGr, flèches)
+Comment[en]=Full AZERTY on-screen keyboard (F1-F12, Ctrl, Alt, AltGr, arrows)
+Exec=@BIN@/clavier-complet
+Icon=input-keyboard
+Categories=Utility;Accessibility;
+StartupNotify=false
