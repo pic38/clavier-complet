@@ -18,21 +18,22 @@ elif command -v pacman >/dev/null; then PM="sudo pacman -S"
 elif command -v zypper >/dev/null; then PM="sudo zypper install"
 else PM=""; fi
 
-# 1. Python + venv
-command -v python3 >/dev/null || { warn "python3 introuvable. Installe-le${PM:+ : $PM python3}"; exit 1; }
-if ! python3 -c "import venv, ensurepip" 2>/dev/null; then
-  warn "Le module venv de Python manque.${PM:+ Installe-le : $PM python3-venv}"; exit 1
+# 1-2. Dépendances système : on liste tout ce qui manque, puis une seule commande à lancer
+manque=()
+command -v python3 >/dev/null || manque+=(python3)
+if command -v python3 >/dev/null && ! python3 -c "import venv, ensurepip" 2>/dev/null; then
+  manque+=(python3-venv)
 fi
-
-# 2. Bibliothèque X11 requise par Qt 6 (Ubuntu/Mint ne l'ont pas toujours)
-if ! ldconfig -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0'; then
-  case "$PM" in
-    *apt*)    warn "Il manque libxcb-cursor0 : $PM libxcb-cursor0" ;;
-    *dnf*)    warn "Il manque xcb-util-cursor : $PM xcb-util-cursor" ;;
-    *pacman*) warn "Il manque xcb-util-cursor : $PM xcb-util-cursor" ;;
-    *)        warn "Il manque libxcb-cursor (paquet libxcb-cursor0 ou xcb-util-cursor)" ;;
-  esac
-  [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* && "${XDG_SESSION_TYPE:-}" == wayland ]] || exit 1
+kde_wayland=false
+[[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* && "${XDG_SESSION_TYPE:-}" == wayland ]] && kde_wayland=true
+if ! $kde_wayland && ! ldconfig -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0'; then
+  case "$PM" in *apt*) manque+=(libxcb-cursor0) ;; *) manque+=(xcb-util-cursor) ;; esac
+fi
+if [ ${#manque[@]} -gt 0 ]; then
+  warn "Paquets système manquants : ${manque[*]}"
+  if [ -n "$PM" ]; then echo "    Installe-les puis relance ./install.sh :"; echo "    $PM ${manque[*]}"
+  else echo "    Installe-les avec le gestionnaire de paquets de ta distribution, puis relance ./install.sh"; fi
+  exit 1
 fi
 
 # 3. Programme + environnement Python isolé
