@@ -92,9 +92,13 @@ main() {
   install -m 755 "$ICI/clavier-complet" "$BIN/clavier-complet"
   install -m 755 "$ICI/uninstall.sh" "$DEST/uninstall.sh"
   install -m 755 "$ICI/epingle.py" "$DEST/epingle.py"
-  install -m 644 "$ICI/clavier-complet.svg" "$ICONES/clavier-complet-icone.svg"
+  # icon file named after its content: desktops cache icons by path, so a new drawing needs a new name
+  local ICONE
+  ICONE="$ICONES/clavier-complet-$(md5sum < "$ICI/clavier-complet.svg" | cut -c1-8).svg"
+  rm -f "$ICONES"/clavier-complet*.svg
+  install -m 644 "$ICI/clavier-complet.svg" "$ICONE"
   # absolute icon path: shown at once, without waiting for the desktop to rescan its icon themes
-  sed -e "s|@BIN@|$BIN|" -e "s|^Icon=.*|Icon=$ICONES/clavier-complet-icone.svg|" "$ICI/clavier-complet.desktop" > "$APPS/clavier-complet.desktop"
+  sed -e "s|@BIN@|$BIN|" -e "s|^Icon=.*|Icon=$ICONE|" "$ICI/clavier-complet.desktop" > "$APPS/clavier-complet.desktop"
   update-desktop-database "$APPS" 2>/dev/null || true
   # loaded hidden at login, so that the first click shows it instantly (about 60–80 MB of memory)
   cat > "$AUTO/clavier-complet.desktop" <<EOF
@@ -103,7 +107,7 @@ Type=Application
 Name=Clavier complet
 Comment=$(T "Charge le clavier visuel en arrière-plan (caché) pour qu'il s'affiche instantanément" "Preloads the on-screen keyboard (hidden) so it appears instantly")
 Exec=$BIN/clavier-complet --cache
-Icon=$ICONES/clavier-complet-icone.svg
+Icon=$ICONE
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
 EOF
