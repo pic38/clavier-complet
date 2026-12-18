@@ -34,7 +34,7 @@ PC keyboard. It works on KDE Plasma, Cinnamon (Linux Mint), GNOME (Ubuntu), XFCE
   |---|---|
   | ![Shift](docs/clavier-maj.png) | ![AltGr](docs/clavier-altgr.png) |
 
-- **One click opens, a second click closes** — ideal from the panel icon the installer adds (next to the system tray on Cinnamon).
+- **One click opens, a second click closes** — ideal from the panel icon the installer adds (next to the system tray on KDE Plasma and Cinnamon, in the dash on GNOME).
 - **Appears instantly**: it is preloaded hidden at login (~85 MB of memory). To unload it: `clavier-complet --quit`; to disable preloading, remove `~/.config/autostart/clavier-complet.desktop`.
 - Starts fast, no background service.
 
@@ -83,7 +83,7 @@ Example on Linux Mint:
     To uninstall: /home/you/.local/share/clavier-complet/uninstall.sh
 ```
 
-Then click the keyboard icon added to your taskbar (Cinnamon, GNOME/Ubuntu Dock, KDE Plasma), or open **Clavier complet**
+Then click the keyboard icon added to your panel (next to the system tray on KDE / Cinnamon, Ubuntu Dock on GNOME), or open **Clavier complet**
 from the applications menu (Accessibility / Utilities), or run `clavier-complet`.
 Run it again (or click its icon again) to close it.
 
@@ -112,7 +112,7 @@ If you are used to Windows' **On-Screen Keyboard** (`osk.exe`), here is how to k
 | Stays on top, doesn't steal focus | built in |
 | Shift / Ctrl / Alt stay pressed until the next key | built in (sticky modifiers, plus a locked state) |
 | **Win + Ctrl + O** to show / hide | add a custom shortcut running the command `clavier-complet` (see below) |
-| Pin to the taskbar | done by the installer (Cinnamon, GNOME, KDE); otherwise right-click the menu entry ▸ *Pin to Task Manager* (KDE) / *Add to panel* (Cinnamon) / *Add to Favourites* (GNOME) |
+| Pin to the taskbar | done by the installer (KDE, Cinnamon: next to the system tray; GNOME: dash); otherwise right-click the menu entry ▸ *Pin to Task Manager* (KDE) / *Add to panel* (Cinnamon) / *Add to Favourites* (GNOME) |
 | Start at sign-in (Ease of Access settings) | `cp ~/.local/share/applications/clavier-complet.desktop ~/.config/autostart/` |
 | Resize the keyboard | drag the window edges |
 
@@ -177,7 +177,7 @@ de PC. Il fonctionne sous KDE Plasma, Cinnamon (Linux Mint), GNOME (Ubuntu), XFC
   |---|---|
   | ![Maj](docs/clavier-maj.png) | ![AltGr](docs/clavier-altgr.png) |
 
-- **Un clic ouvre, un second clic ferme** : idéal depuis l'icône que l'installateur ajoute au tableau de bord (à côté de la zone de notification sur Cinnamon).
+- **Un clic ouvre, un second clic ferme** : idéal depuis l'icône que l'installateur ajoute au tableau de bord (à côté de la zone de notification sur KDE Plasma et Cinnamon, dans le dock sur GNOME).
 - **Affichage instantané** : il est préchargé, caché, à l'ouverture de session (~85 Mo de mémoire). Pour le décharger : `clavier-complet --quitter` ; pour ne plus le précharger, supprime `~/.config/autostart/clavier-complet.desktop`.
 - Démarrage rapide, aucun service en arrière-plan.
 
@@ -227,7 +227,7 @@ Exemple sur Linux Mint :
     Pour désinstaller : /home/toi/.local/share/clavier-complet/uninstall.sh
 ```
 
-Clique ensuite sur l'icône du clavier ajoutée à ta barre des tâches (Cinnamon, dock GNOME/Ubuntu, KDE Plasma), ou ouvre
+Clique ensuite sur l'icône du clavier ajoutée au tableau de bord (à côté de la zone de notification sur KDE / Cinnamon, dock Ubuntu sur GNOME), ou ouvre
 **Clavier complet** depuis le menu des applications (Accessibilité / Utilitaires), ou tape
 `clavier-complet`. Relance-le (ou reclique sur son icône) pour le fermer.
 
@@ -256,7 +256,7 @@ Si tu as l'habitude du **Clavier visuel** de Windows (`osk.exe`), voici comment 
 | Reste au-dessus, ne vole pas le focus | intégré |
 | Maj / Ctrl / Alt restent enfoncés jusqu'à la touche suivante | intégré (modificateurs collants, plus un mode verrouillé) |
 | **Win + Ctrl + O** pour l'afficher / le masquer | crée un raccourci personnalisé qui lance la commande `clavier-complet` (voir ci-dessous) |
-| Épingler à la barre des tâches | fait par l'installateur (Cinnamon, GNOME, KDE) ; sinon clic droit sur l'entrée du menu ▸ *Épingler au gestionnaire de tâches* (KDE) / *Ajouter au tableau de bord* (Cinnamon) / *Ajouter aux favoris* (GNOME) |
+| Épingler à la barre des tâches | fait par l'installateur (KDE, Cinnamon : à côté de la zone de notification ; GNOME : dock) ; sinon clic droit sur l'entrée du menu ▸ *Épingler au gestionnaire de tâches* (KDE) / *Ajouter au tableau de bord* (Cinnamon) / *Ajouter aux favoris* (GNOME) |
 | Démarrer à l'ouverture de session (Options d'ergonomie) | `cp ~/.local/share/applications/clavier-complet.desktop ~/.config/autostart/` |
 | Redimensionner le clavier | tirer sur les bords de la fenêtre |
 

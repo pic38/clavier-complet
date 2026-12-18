@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add / remove the Clavier complet icon in the panel (Cinnamon: next to the system tray; GNOME: dash; KDE: task manager).
+"""Add / remove the Clavier complet icon in the panel (Cinnamon, KDE: next to the system tray; GNOME: dash).
 Épingle / désépingle Clavier complet dans la barre des tâches du bureau.
 
     epingle.py ajoute     # pin   — exit code 0 if done, 1 if this desktop is not supported
@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys
 
-APP = "clavier-complet.desktop"
+APP = os.environ.get("CLAVIER_APP_TEST", "clavier-complet.desktop")   # test hook
 
 
 def cinnamon(ajoute):
@@ -140,29 +140,65 @@ def gnome(ajoute):
 
 
 def kde(ajoute):
-    """Plasma task manager launchers, changed live through the plasmashell scripting API."""
+    """An icon widget just before the system tray (plasmashell scripting API, applied live).
+    An existing icon widget pointing to our launcher is kept as is."""
+    fichier = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "applications", APP)
     js = """
-var app = "applications:%s", ajoute = %s, n = 0;
-panels().forEach(function (p) { p.widgets().forEach(function (w) {
-  if (w.type != "org.kde.plasma.icontasks" && w.type != "org.kde.plasma.taskmanager") return;
+var app = "/%s", url = "file://%s", ajoute = %s, n = 0;
+panels().forEach(function (p) {
+  var tray = null, nos = [];
+  p.widgets().forEach(function (w) {
+    if (w.type == "org.kde.plasma.systemtray") tray = w;
+    if (w.type == "org.kde.plasma.icon") {
+      w.currentConfigGroup = ["General"];
+      var u = String(w.readConfig("url", ""));
+      if (u.slice(-app.length) == app) nos.push(w);
+    }
+  });
+  if (!ajoute) { nos.forEach(function (w) { w.remove(); n++; }); return; }
+  if (nos.length) { n++; return; }
+  if (!tray || n) return;
+  var w = p.addWidget("org.kde.plasma.icon");
   w.currentConfigGroup = ["General"];
-  var l = w.readConfig("launchers", []);
-  if (typeof l == "string") l = l ? l.split(",") : [];
-  var i = l.indexOf(app);
-  if (ajoute && i < 0) l.push(app);
-  if (!ajoute && i >= 0) l.splice(i, 1);
-  w.writeConfig("launchers", l);
+  w.writeConfig("url", url);
   n++;
-}); });
+});
 print(n);
-""" % (APP, "true" if ajoute else "false")
+""" % (APP, fichier, "true" if ajoute else "false")
+    # second call: the panel rewrites AppletOrder right after addWidget, so the icon is moved before the tray afterwards
+    js_ordre = """
+var app = "/%s";
+panels().forEach(function (p) {
+  var tray = null, nous = null;
+  p.widgets().forEach(function (w) {
+    if (w.type == "org.kde.plasma.systemtray") tray = w;
+    if (w.type == "org.kde.plasma.icon") {
+      w.currentConfigGroup = ["General"];
+      if (String(w.readConfig("url", "")).slice(-app.length) == app) nous = w;
+    }
+  });
+  if (!tray || !nous) return;
+  p.currentConfigGroup = ["General"];
+  var ordre = String(p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x && x != String(nous.id); });
+  var i = ordre.indexOf(String(tray.id));
+  ordre.splice(i < 0 ? ordre.length : i, 0, String(nous.id));
+  p.writeConfig("AppletOrder", ordre.join(";"));
+});
+""" % APP
+
+    def evalue(script):
+        return subprocess.run(["dbus-send", "--session", "--print-reply", "--dest=org.kde.plasmashell",
+                               "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "string:" + script],
+                              capture_output=True, text=True, timeout=20)
     try:
-        r = subprocess.run(["dbus-send", "--session", "--print-reply", "--dest=org.kde.plasmashell",
-                            "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "string:" + js],
-                           capture_output=True, text=True, timeout=20)
+        r = evalue(js)
+        if ajoute and r.returncode == 0:
+            import time
+            time.sleep(1)
+            evalue(js_ordre)
     except (OSError, subprocess.TimeoutExpired):
         return False
-    return r.returncode == 0 and '"0"' not in r.stdout
+    return r.returncode == 0 and (not ajoute or '"0"' not in r.stdout)
 
 
 def main():
