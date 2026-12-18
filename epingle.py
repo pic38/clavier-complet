@@ -82,7 +82,10 @@ def cinnamon_zone(ajoute):
                 except OSError:
                     pass
         return True
-    if nos:
+    if nos:                                     # already there: reload it so that an updated icon shows up
+        subprocess.run(["gdbus", "call", "--session", "--dest", "org.Cinnamon", "--object-path", "/org/Cinnamon",
+                        "--method", "org.Cinnamon.ReloadXlet", "panel-launchers@cinnamon.org", "APPLET"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return True
     tray = next((a for a in applets if a.split(":")[3] in ("systray@cinnamon.org", "xapp-status@cinnamon.org")), None)
     if not tray:
