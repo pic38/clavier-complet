@@ -38,7 +38,7 @@ main() {
   else
     info "$(T "Téléchargement de Clavier complet" "Downloading Clavier complet")"
     TMP="$(mktemp -d)"
-    trap 'rm -rf "$TMP"' EXIT
+    trap "rm -rf '$TMP'" EXIT       # expanded now: TMP is local to main
     if command -v curl >/dev/null; then curl -fsSL "$DEPOT/archive/refs/heads/main.tar.gz" | tar xz -C "$TMP" --strip-components=1
     elif command -v wget >/dev/null; then wget -qO- "$DEPOT/archive/refs/heads/main.tar.gz" | tar xz -C "$TMP" --strip-components=1
     else fail "$(T "Il faut curl ou wget." "curl or wget is required.")"; fi
