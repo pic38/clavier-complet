@@ -83,6 +83,8 @@ def cinnamon_zone(ajoute):
                     pass
         return True
     if nos:                                     # already there: reload it so that an updated icon shows up
+        import time
+        time.sleep(2)                           # let Cinnamon notice the rewritten .desktop file first
         subprocess.run(["gdbus", "call", "--session", "--dest", "org.Cinnamon", "--object-path", "/org/Cinnamon",
                         "--method", "org.Cinnamon.ReloadXlet", "panel-launchers@cinnamon.org", "APPLET"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
