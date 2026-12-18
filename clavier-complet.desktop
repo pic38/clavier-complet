@@ -2,9 +2,9 @@
 Type=Application
 Name=Clavier complet
 Name[en]=Full on-screen keyboard
-Comment=Clavier visuel AZERTY complet (F1-F12, Ctrl, Alt, AltGr, flèches)
-Comment[en]=Full AZERTY on-screen keyboard (F1-F12, Ctrl, Alt, AltGr, arrows)
+Comment=Clavier visuel complet, toutes dispositions (F1-F12, Ctrl, Alt, AltGr, flèches)
+Comment[en]=Full on-screen keyboard, any layout (F1-F12, Ctrl, Alt, AltGr, arrows)
 Exec=@BIN@/clavier-complet
-Icon=input-keyboard
+Icon=clavier-complet
 Categories=Utility;Accessibility;
 StartupNotify=false

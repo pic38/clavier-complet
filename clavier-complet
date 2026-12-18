@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
-# Lanceur : un clic ouvre le clavier, un second clic le ferme.
+# Launcher / lanceur : one click shows the keyboard, a second click hides it.
+# The keyboard stays loaded (hidden) after the first use, so it reappears instantly.
+#   clavier-complet           show / hide
+#   clavier-complet --cache   start hidden if not running yet (session autostart)
+#   clavier-complet --quitter quit completely / quitter complètement
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/clavier-complet"
 PY="$DEST/venv/bin/python"
-if pkill -f "^$PY $DEST/clavier-complet.py"; then exit 0; fi
-# Hors KDE Wayland, on passe par X11/XWayland : c'est là que « ne pas prendre le focus »
-# et « toujours au-dessus » sont respectés par Cinnamon, GNOME, XFCE, MATE…
+PID=$(pgrep -u "$(id -u)" -f "^$PY $DEST/clavier-complet.py" | head -n1)
+if [ -n "$PID" ]; then
+  case "${1:-}" in
+    --cache) ;;
+    --quitter|--quit) kill -TERM "$PID" ;;
+    *) kill -USR1 "$PID" ;;
+  esac
+  exit 0
+fi
+[[ "${1:-}" == --quit* ]] && exit 0
+# Outside KDE Wayland, go through X11/XWayland: that is where "don't take focus" and "always on top"
+# are honoured by Cinnamon, GNOME, XFCE, MATE…
 if [ "${XDG_SESSION_TYPE:-}" != "wayland" ] || [[ "${XDG_CURRENT_DESKTOP:-}" != *KDE* ]]; then
   export QT_QPA_PLATFORM=xcb
 fi
-exec "$PY" "$DEST/clavier-complet.py"
+exec "$PY" "$DEST/clavier-complet.py" "$@"

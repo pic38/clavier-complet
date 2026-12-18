@@ -3,7 +3,9 @@
 set -uo pipefail
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 pkill -f "^$DATA/clavier-complet/venv/bin/python" 2>/dev/null
-rm -rf "$DATA/clavier-complet" "$HOME/.local/bin/clavier-complet" "$DATA/applications/clavier-complet.desktop"
+[ -f "$DATA/clavier-complet/epingle.py" ] && python3 "$DATA/clavier-complet/epingle.py" retire
+rm -rf "$DATA/clavier-complet" "$HOME/.local/bin/clavier-complet" "$DATA/applications/clavier-complet.desktop" \
+  "$DATA"/icons/hicolor/scalable/apps/clavier-complet*.svg "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/clavier-complet.desktop"
 KW=$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)
 KR=$(command -v kreadconfig6 || command -v kreadconfig5 || true)
 if [ -n "$KW" ] && [ -n "$KR" ] && [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/kwinrulesrc" ]; then
